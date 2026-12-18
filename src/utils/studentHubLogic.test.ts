@@ -18,6 +18,23 @@ test('resolveInitialRoute preserves app dashboard and tool pages across refresh'
   assert.deepEqual(resolveInitialRoute('#cgpa', ''), { view: 'app', pageId: 'cgpa' });
 });
 
+test('resolveInitialRoute resolves valid blog post slugs and falls back for unknown slugs', () => {
+  assert.deepEqual(resolveInitialRoute('#blog/how-to-improve-study-productivity', ''), {
+    view: 'app',
+    pageId: 'blog',
+    blogSlug: 'how-to-improve-study-productivity',
+  });
+  assert.deepEqual(resolveInitialRoute('#blog/how-to-calculate-cgpa', ''), {
+    view: 'app',
+    pageId: 'blog',
+    blogSlug: 'how-to-calculate-cgpa',
+  });
+  assert.deepEqual(resolveInitialRoute('#blog/non-existent-post', ''), {
+    view: 'app',
+    pageId: 'blog',
+  });
+});
+
 test('resolveInitialRoute honors autostart=1 query param', () => {
   assert.deepEqual(resolveInitialRoute('', '?autostart=1'), {
     view: 'app',

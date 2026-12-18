@@ -34,15 +34,36 @@ export const VALID_APP_PAGES = [
 
 export type AppPageId = (typeof VALID_APP_PAGES)[number];
 
+export const VALID_BLOG_SLUGS = [
+  'how-to-calculate-cgpa',
+  'why-75-attendance-matters',
+  'pomodoro-technique-study-guide',
+  'how-to-calculate-marks-needed',
+  'best-free-online-student-tools',
+  'understanding-gpa-scales',
+  'how-to-improve-study-productivity',
+] as const;
+
+export type BlogSlug = (typeof VALID_BLOG_SLUGS)[number];
+
 export interface InitialRouteResolution {
   view: 'landing' | 'app';
   pageId: AppPageId;
+  blogSlug?: BlogSlug;
   shouldReplaceHash?: string;
 }
 
 export function resolveInitialRoute(hash: string, search: string): InitialRouteResolution {
   const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
   const cleanHash = hash.replace(/^#/, '').trim();
+
+  if (cleanHash.startsWith('blog/')) {
+    const slug = cleanHash.slice(5);
+    if (VALID_BLOG_SLUGS.includes(slug as BlogSlug)) {
+      return { view: 'app', pageId: 'blog', blogSlug: slug as BlogSlug };
+    }
+    return { view: 'app', pageId: 'blog' };
+  }
 
   if (params.get('autostart') === '1') {
     const targetPage = VALID_APP_PAGES.includes(cleanHash as AppPageId)
